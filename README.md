@@ -73,6 +73,7 @@ Varios bloques van separados por `---` (o en una lista) y se muestran uno debajo
 | `-o`, `--save RUTA` | Guarda el diagrama: `.svg`, `.png` o `.pdf` (varios: `ruta_1.svg`, `ruta_2.svg`…). |
 | `-n`, `--name VARIABLE` | Guarda el `Diagrama` en una variable del notebook. |
 | `-q`, `--quiet` | No lo muestra (para usar con `--save` o `--name`). |
+| `-l`, `--layout` | Escribe en la celda los `at` que faltan en un `process` (ver [Disposición automática](#disposición-automática)). |
 
 `%dibu planta.yaml` dibuja un archivo, y `%dibu bloque` una variable con un diccionario o una
 lista de bloques. `%dibu_tipos` lista los tipos que tiene el binario. Los errores de dibu se
@@ -144,6 +145,26 @@ planta.linea(tanque.puerto("e", 0.2), lt, kind="capillary", arrow=False)   # T-1
 planta.linea(lt, lic, kind="electric").linea(lic, valvula.actuator, kind="pneumatic")
 planta
 ```
+
+#### Disposición automática
+
+Las posiciones (`at`) son opcionales: lo que no las tiene se ubica solo al dibujar, por capas en
+la dirección del flujo, con las cañerías rectas y los instrumentos al lado de lo que miden.
+`autolayout()` escribe esas posiciones en el bloque, para verlas con `yaml()` y retocarlas; las
+que se dan se respetan y lo demás se acomoda alrededor:
+
+```python
+planta = dg.process(title="Sin posiciones")
+tanque = planta.equipo("T-101", "tank", level=0.6)
+bomba = planta.equipo("P-101", "pump")
+planta.linea(tanque.outlet, bomba.suction)
+print(planta.autolayout().yaml())     # autolayout(reset=True) recalcula también las dadas
+```
+
+En una celda `%%dibu`, `--layout` reescribe la celda con los `at` que faltan (y sin `--layout`),
+para seguir desde ahí a mano. Con un texto YAML, `dibu_jupyter.disponer(texto)` devuelve el mismo
+texto con los `at` escritos, sin tocar comentarios ni formato. Las tres usan `dibu layout`: con
+un binario de dibu anterior, dan un error que pide actualizarlo.
 
 También están `area(label, desde, hasta)` y `corrientes(columns, rows, title)`. Para un tipo
 nuevo que el esquema todavía no conoce, `dg.tipo("nombre", ...)` arma el bloque sin avisos.

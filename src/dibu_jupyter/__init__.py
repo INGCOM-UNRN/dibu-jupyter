@@ -52,6 +52,7 @@ __all__ = [
     "buscar_binario",
     "dg",
     "dibujar",
+    "disponer",
     "item",
     "leer_bloques",
     "load_ipython_extension",
@@ -115,6 +116,15 @@ def dibujar(
 
 #: Alias en inglés de `dibujar`.
 render = dibujar
+
+
+def disponer(texto: str, reset: bool = False) -> str:
+    """El texto YAML con los `at` que elige la disposición automática (diagramas `process`).
+
+    Completa los `at` que faltan (con `reset`, recalcula todos) sin tocar el resto del texto:
+    comentarios, orden y estilo quedan como estaban.
+    """
+    return motor().layout(texto, reset=reset)
 
 
 def tipos() -> list[str]:

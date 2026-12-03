@@ -89,6 +89,33 @@ class Motor:
             for i in range(len(pedidos))
         ]
 
+    def layout(self, texto: str, *, reset: bool = False) -> str:
+        """El YAML con los `at` que elige la disposición automática (`dibu layout -`).
+
+        Sólo cambian los `at` que faltan (o todos, con `reset`); el resto del texto queda igual.
+        """
+        args = [self.binario, "layout", "-"] + (["--reset"] if reset else [])
+        try:
+            r = subprocess.run(
+                args,
+                input=texto,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=False,
+            )
+        except OSError as e:
+            raise ErrorDibu(f"no se pudo ejecutar {self.binario}: {e}") from e
+        if r.returncode != 0:
+            error = r.stderr.strip()
+            if "unrecognized subcommand" in error:
+                raise ErrorDibu(
+                    "este binario de dibu no tiene `layout` (disposición automática): "
+                    "actualizalo"
+                )
+            raise ErrorDibu(error.removeprefix("Error: ") or f"dibu layout falló ({r.returncode})")
+        return r.stdout
+
     def _consultar(self, *args: str) -> str:
         try:
             r = subprocess.run(

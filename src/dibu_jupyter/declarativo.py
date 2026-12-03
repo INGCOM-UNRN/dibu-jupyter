@@ -397,22 +397,51 @@ def _punto(p: Any) -> Any:
     return p
 
 
+def _poner_at(elemento: dict, at: Any) -> None:
+    """Deja `at` después de `kind` (o de `tag`, o del id), como en los ejemplos de dibu."""
+    if "at" in elemento:
+        elemento["at"] = at
+        return
+    ancla = next((c for c in ("kind", "tag", "id") if c in elemento), None)
+    items = list(elemento.items())
+    k = [c for c, _ in items].index(ancla) + 1 if ancla else len(items)
+    items.insert(k, ("at", at))
+    elemento.clear()
+    elemento.update(items)
+
+
 class Proceso(Bloque):
-    """Un diagrama de proceso (P&ID) que se arma equipo por equipo."""
+    """Un diagrama de proceso (P&ID) que se arma equipo por equipo.
+
+    Las posiciones (`at`) son opcionales: lo que no las tiene se ubica solo al dibujar, y
+    `autolayout()` las escribe en el bloque para verlas (`yaml()`) y retocarlas.
+    """
 
     def _lista(self, campo: str) -> list:
         return self.campos.setdefault(campo, [])
 
-    def equipo(self, id: str, kind: str, at, **campos: Any) -> Ref:
-        """Agrega un equipo (`kind`: `tank`, `pump`, `control_valve`…) y devuelve su referencia."""
-        self._lista("equipment").append(
-            {"id": id, "kind": kind, "at": _punto(at), **item(**campos)}
-        )
+    def equipo(self, id: str, kind: str, at=None, **campos: Any) -> Ref:
+        """Agrega un equipo (`kind`: `tank`, `pump`, `control_valve`…) y devuelve su referencia.
+
+        Sin `at`, la posición es automática.
+        """
+        datos = {"id": id, "kind": kind}
+        if at is not None:
+            datos["at"] = _punto(at)
+        self._lista("equipment").append({**datos, **item(**campos)})
         return Ref(id)
 
-    def instrumento(self, tag: str, at, location: str = "field", **campos: Any) -> Ref:
-        """Agrega un instrumento (`"LIC 101"`; `location`: `field`, `dcs`, `plc`…)."""
-        datos = {"tag": tag, "at": _punto(at), **item(**campos)}
+    def instrumento(
+        self, tag: str, at=None, location: str = "field", **campos: Any
+    ) -> Ref:
+        """Agrega un instrumento (`"LIC 101"`; `location`: `field`, `dcs`, `plc`…).
+
+        Sin `at`, la posición es automática.
+        """
+        datos = {"tag": tag}
+        if at is not None:
+            datos["at"] = _punto(at)
+        datos.update(item(**campos))
         if location != "field":
             datos["location"] = location
         self._lista("instruments").append(datos)
@@ -438,6 +467,28 @@ class Proceso(Bloque):
         self._lista("areas").append(
             {"label": label, "from": _punto(desde), "to": _punto(hasta)}
         )
+        return self
+
+    def autolayout(self, reset: bool = False) -> Proceso:
+        """Escribe en el bloque las posiciones que elige la disposición automática.
+
+        Completa los `at` que faltan (con `reset`, recalcula todos) y devuelve el mismo
+        `Proceso`, para encadenar: `planta.autolayout().yaml()`. Las posiciones dadas se
+        respetan y lo demás se acomoda alrededor.
+        """
+        from .bloques import leer_bloques
+        from .motor import motor
+
+        texto = motor().layout(
+            json.dumps(self.bloque, ensure_ascii=False), reset=reset
+        )
+        (nuevo,) = leer_bloques(texto)
+        for lista in ("equipment", "instruments"):
+            for propio, calculado in zip(
+                self.campos.get(lista, []), nuevo.get(lista, []), strict=True
+            ):
+                if "at" in calculado:
+                    _poner_at(propio, calculado["at"])
         return self
 
     def corrientes(

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import shlex
 from pathlib import Path
 
@@ -73,6 +74,12 @@ class MagiasDibu(Magics):
             display(resultado)
 
     @magic_arguments()
+    @argument(
+        "-l",
+        "--layout",
+        action="store_true",
+        help="Escribe en la celda los `at` que faltan (disposición automática de process).",
+    )
     @_opciones
     @cell_magic
     def dibu(self, line: str, cell: str) -> None:
@@ -84,10 +91,30 @@ class MagiasDibu(Magics):
             type: stack
             values: [3, 7, 1]
 
-        Varios bloques van separados por `---` o en una lista.
+        Varios bloques van separados por `---` o en una lista. Con `--layout`, los equipos e
+        instrumentos de un `process` que no tienen `at` reciben la posición que elige dibu y
+        la celda se reescribe con ellas (sin `--layout`), para retocarlas a mano.
         """
         args = parse_argstring(self.dibu, line)
+        if args.layout:
+            cell = self._disponer_celda(line, cell)
         self._dibujar(cell, args)
+
+    def _disponer_celda(self, line: str, cell: str) -> str:
+        from .motor import motor
+
+        # Cada documento por separado: `dibu layout` lee uno por vez.
+        documentos = re.split(r"(?m)^---[ \t]*$", cell)
+        try:
+            nuevos = [motor().layout(d) if d.strip() else d for d in documentos]
+        except ErrorDibu as e:
+            raise UsageError(f"dibu: {e}") from None
+        nueva = "---".join(nuevos)
+        if nueva != cell:
+            opciones = [o for o in shlex.split(line) if o not in ("-l", "--layout")]
+            cabecera = " ".join(["%%dibu", *map(shlex.quote, opciones)])
+            self.shell.set_next_input(f"{cabecera}\n{nueva.rstrip()}", replace=True)
+        return nueva
 
     @magic_arguments()
     @argument(

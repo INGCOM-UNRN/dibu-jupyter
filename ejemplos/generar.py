@@ -120,6 +120,26 @@ CELDAS = [
         "planta"
     ),
     new_markdown_cell(
+        "Las posiciones son opcionales: lo que no tiene `at` se ubica solo (por capas en la "
+        "dirección del flujo, con las cañerías rectas y los instrumentos al lado de lo que "
+        "miden). `autolayout()` escribe esas posiciones en el bloque, para verlas con `yaml()` "
+        "y retocarlas; las que se dan se respetan. En una celda `%%dibu`, `--layout` reescribe "
+        "la celda con los `at` que faltan."
+    ),
+    new_code_cell(
+        'auto = dg.process(title="Sin posiciones")\n'
+        'tanque = auto.equipo("T-101", "tank", level=0.6, name="Tanque")\n'
+        'bomba = auto.equipo("P-101", "pump", name="Bomba")\n'
+        'calentador = auto.equipo("E-101", "exchanger", name="Calentador")\n'
+        'vapor = auto.equipo("VAPOR", "offpage", label="VAPOR")\n'
+        'tt = auto.instrumento("TT 101")\n'
+        "auto.linea(tanque.outlet, bomba.suction).linea(bomba.discharge, calentador.w)\n"
+        'auto.linea(vapor, calentador.n, kind="utility")\n'
+        'auto.linea(calentador.e, tt, kind="capillary", arrow=False)\n'
+        "auto.autolayout()"
+    ),
+    new_code_cell("print(auto.yaml())"),
+    new_markdown_cell(
         "## Modo ejercicio\n\n`!blank X` usa el valor para calcular y lo dibuja como un renglón "
         "para completar; `blank: true` deja en blanco todo lo que el diagrama calcula."
     ),
