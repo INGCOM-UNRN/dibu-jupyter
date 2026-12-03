@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dibu-jupyter"
+version = "2027-A.0"
+description = "Diagramas educativos de dibu en Jupyter: magia %%dibu, API de Python y Markdown con bloques ```dibu."
+readme = "README.md"
+license = { text = "GPL-3.0-or-later" }
+requires-python = ">=3.11"
+dependencies = ["ipython>=8", "pyyaml>=6"]
+classifiers = [
+  "Framework :: IPython",
+  "Framework :: Jupyter",
+  "Intended Audience :: Education",
+  "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+  "Programming Language :: Python :: 3",
+]
+
+[project.optional-dependencies]
+# El binario de dibu como wheel (maturin): queda en el entorno, junto al intérprete.
+motor = ["dibu @ git+https://github.com/INGCOM-UNRN/dibu"]
+# Para guardar en PNG o PDF sin rsvg-convert.
+export = ["cairosvg>=2.7"]
+
+[project.urls]
+Repository = "https://github.com/INGCOM-UNRN/dibu-jupyter"
+dibu = "https://github.com/INGCOM-UNRN/dibu"
+
+[dependency-groups]
+dev = ["pytest>=8", "nbclient>=0.10", "nbformat>=5.10", "ipykernel>=6.29"]
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dibu_jupyter"]
+
+[tool.pytest.ini_options]
+testpaths = ["pruebas"]

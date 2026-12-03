@@ -1,0 +1,17 @@
+# Changelog
+
+Todos los cambios notables de este proyecto se documentan en este archivo.
+Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/);
+versiones según la política uniforme `<año-release.minor>` (`AAAA-L.M`).
+
+## [Sin publicar]
+
+### Agregado
+
+- magia de celda `%%dibu` y de línea `%dibu` (archivo o variable), con `--color`, `--theme`,
+  `--width`, `--save`, `--name` y `--quiet`; `%dibu_tipos`
+- API de Python: `dibujar` (`render`), `Diagrama` y `Diagramas` con `save` a SVG, PNG o PDF,
+  `tipos`, `temas` y `usar_binario`
+- `markdown`: texto Markdown con los bloques ```` ```dibu ```` / ```` ```estructura ```` dibujados
+- láminas de página completa (`page`) achicadas para la pantalla y guardadas en tamaño real
+- notebook de ejemplo `ejemplos/introduccion.ipynb`, que las pruebas ejecutan en un kernel

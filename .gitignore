@@ -1,0 +1,9 @@
+/.venv
+/dist
+__pycache__/
+*.egg-info/
+/.pytest_cache
+/salida
+/ejemplos/salida
+.ipynb_checkpoints/
+uv.lock

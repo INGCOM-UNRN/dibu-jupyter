@@ -1,0 +1,64 @@
+# Compila la CLI de dibu (clonada al lado, como en desarrollo: ../dibu) y corre las pruebas,
+# incluido el notebook de ejemplo en un kernel de verdad. Los lunes, contra dibu main, para
+# detectar cuanto antes cambios del motor que rompan la integración.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 7 * * 1"
+  workflow_dispatch:
+    inputs:
+      dibu_ref:
+        description: Rama, tag o commit de dibu
+        default: main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  pruebas:
+    name: Pruebas (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: dibu-jupyter
+      - name: Clonar dibu (${{ inputs.dibu_ref || 'main' }})
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/dibu
+          ref: ${{ inputs.dibu_ref || 'main' }}
+          path: dibu
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: dibu -> target
+      - name: Compilar la CLI de dibu
+        working-directory: dibu
+        run: cargo build -p dibu-cli
+      - run: sudo apt-get update -q && sudo apt-get install -y -q librsvg2-bin
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Lint
+        working-directory: dibu-jupyter
+        run: uvx ruff check src pruebas ejemplos/generar.py
+      - name: Pruebas
+        working-directory: dibu-jupyter
+        env:
+          DIBU_BIN: ${{ github.workspace }}/dibu/target/debug/dibu
+        run: uv run --python ${{ matrix.python }} pytest -v
