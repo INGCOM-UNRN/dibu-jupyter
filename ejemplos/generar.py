@@ -6,6 +6,7 @@ Uso (desde la raíz del repositorio): uv run python ejemplos/generar.py
 Necesita el binario de dibu (DIBU_BIN, el de ../dibu/target o el del PATH).
 """
 
+import re
 from pathlib import Path
 
 import nbformat
@@ -79,6 +80,46 @@ CELDAS = [
         "}, color=True)"
     ),
     new_markdown_cell(
+        "## Diagramas descritos en Python\n\n`dg` tiene una función por tipo de dibu, con los "
+        "campos como argumentos en snake_case (`show_addresses` es `showAddresses`). El "
+        "autocompletado y Shift+Tab muestran los campos de cada tipo y qué hacen. Devuelve un "
+        "`Bloque`, que se muestra dibujado, se copia con cambios (`con`), se junta con `+` y "
+        "se pasa a YAML (`yaml()`) para un apunte."
+    ),
+    new_code_cell(
+        "from dibu_jupyter import blanco, dg\n\n"
+        'pila = dg.stack(values=[3, 7, 1], capacity=5, show_addresses=True, title="Pila")\n'
+        'pila + pila.con(values=[3, 7, blanco(1)], title="¿Qué quedó en el tope?")'
+    ),
+    new_code_cell("print(pila.yaml())"),
+    new_markdown_cell(
+        "Un campo mal escrito, o un valor fuera de la lista, da un aviso: dibu lo ignoraría "
+        "sin decir nada y el diagrama saldría distinto de lo pedido."
+    ),
+    new_code_cell("dg.queue(valeus=[1, 2, 3])"),
+    new_markdown_cell(
+        "Un diagrama de proceso se arma equipo por equipo; cada equipo es una referencia "
+        "cuyos atributos son sus puertos (`tanque.outlet`, `bomba.discharge`, "
+        '`tanque.puerto("e", 0.3)`).'
+    ),
+    new_code_cell(
+        "from dibu_jupyter import pagina\n\n"
+        'planta = dg.process(title="Tanque con control de nivel", page=pagina("A5", title_block={"drawing": "PID-001"}))\n'
+        'tanque = planta.equipo("T-101", "tank", at=(2, 3), level=0.6, name="Tanque pulmón")\n'
+        'bomba = planta.equipo("P-101", "pump", at=(5, 4.5), name="Bomba")\n'
+        'valvula = planta.equipo("LV-101", "control_valve", at=(7.5, 4.05), fail="closed")\n'
+        'lt = planta.instrumento("LT 101", (4, 1.2))\n'
+        'lic = planta.instrumento("LIC 101", (7.5, 1.2), "dcs")\n\n'
+        "planta.linea((0, 1.6), tanque.inlet, via=[(1.5, 1.6)])\n"
+        "planta.linea(tanque.outlet, bomba.suction)\n"
+        'planta.linea(bomba.discharge, valvula.puerto("in"))\n'
+        "planta.linea(valvula.out, (10, 4.05))\n"
+        'planta.linea(tanque.puerto("e", 0.2), lt, kind="capillary", arrow=False)\n'
+        'planta.linea(lt, lic, kind="electric")\n'
+        'planta.linea(lic, valvula.actuator, kind="pneumatic")\n'
+        "planta"
+    ),
+    new_markdown_cell(
         "## Modo ejercicio\n\n`!blank X` usa el valor para calcular y lo dibuja como un renglón "
         "para completar; `blank: true` deja en blanco todo lo que el diagrama calcula."
     ),
@@ -150,6 +191,14 @@ def main() -> None:
     NotebookClient(
         nb, timeout=120, resources={"metadata": {"path": str(AQUI)}}
     ).execute()
+    # Los avisos traen la ruta temporal de la celda (`/tmp/ipykernel_123/456.py:1: `), que
+    # cambia en cada ejecución: se saca para que el notebook versionado no cambie de gusto.
+    for celda in nb.cells:
+        for salida in celda.get("outputs", []):
+            if salida.get("output_type") == "stream":
+                salida["text"] = re.sub(
+                    r"\S*ipykernel_\d+/\d+\.py:\d+: ", "", salida["text"]
+                )
     destino = AQUI / "introduccion.ipynb"
     nbformat.write(nb, destino)
     print(f"✓ {destino}")

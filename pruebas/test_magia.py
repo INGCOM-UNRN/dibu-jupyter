@@ -1,15 +1,5 @@
 import pytest
-from IPython.testing.globalipapp import start_ipython
 from IPython.utils.capture import capture_output
-
-
-@pytest.fixture(scope="module")
-def ip():
-    shell = start_ipython()
-    # El shell de pruebas sólo formatea text/plain; un notebook formatea todos.
-    shell.display_formatter.active_types = list(shell.display_formatter.formatters)
-    shell.run_line_magic("load_ext", "dibu_jupyter")
-    return shell
 
 
 def test_magia_de_celda_muestra_el_svg(ip):

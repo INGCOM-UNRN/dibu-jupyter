@@ -14,4 +14,9 @@ versiones según la política uniforme `<año-release.minor>` (`AAAA-L.M`).
   `tipos`, `temas` y `usar_binario`
 - `markdown`: texto Markdown con los bloques ```` ```dibu ```` / ```` ```estructura ```` dibujados
 - láminas de página completa (`page`) achicadas para la pantalla y guardadas en tamaño real
+- API declarativa: `dg.<tipo>(...)` con los campos en snake_case, firmas y documentación desde
+  el esquema de dibu, avisos (`AvisoDibu`) de campos y valores que dibu ignora, `Bloque` (`con`,
+  `+`, `dibujar`, `yaml`), `blanco`, `item`, `pagina` y el constructor de diagramas de proceso
+  (`equipo`, `instrumento`, `linea`, `area`, `corrientes`) con referencias a los puertos
+- el YAML se lee como en dibu (YAML 1.2): `yes`, `no`, `on`, `off` y las fechas quedan como texto
 - notebook de ejemplo `ejemplos/introduccion.ipynb`, que las pruebas ejecutan en un kernel

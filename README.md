@@ -6,7 +6,10 @@ láminas de proceso industrial…) se dibujan en el notebook a partir del mismo 
 y de los bancos de alucarD.
 
 - La magia `%%dibu`: la celda es un bloque YAML y la salida, el diagrama.
-- Una API de Python (`dibujar`) para armar diagramas con datos calculados.
+- Una API declarativa: `dg.stack(values=[3, 7, 1], show_addresses=True)`, con los campos de
+  cada tipo como argumentos, autocompletado, avisos de campos mal escritos y un constructor de
+  diagramas de proceso con referencias a los puertos.
+- `dibujar(...)`, para dibujar un diccionario, YAML o un archivo.
 - `markdown(...)`: un texto Markdown con bloques ```` ```dibu ```` dibujados, como en los apuntes.
 - Guardar como SVG, PNG o PDF; las láminas de página completa salen con el tamaño de la hoja.
 
@@ -78,6 +81,64 @@ hay más de uno), que Jupyter muestra solo. `Diagrama.svg` tiene el SVG y `Diagr
 lo guarda. `render` es un alias de `dibujar`. Si dibu no puede dibujar un bloque, lanza
 `ErrorDibu` con el mensaje de dibu.
 
+### Diagramas descritos en Python
+
+`dg` tiene una función por cada tipo de dibu, con los campos del tipo como argumentos en
+snake_case (`show_addresses` es el campo `showAddresses`; `from_` y `lambda_` son `from` y
+`lambda`). El autocompletado y Shift+Tab muestran los campos de cada tipo, qué hacen y los
+valores admitidos.
+
+```python
+from dibu_jupyter import blanco, dg
+
+pila = dg.stack(values=[3, 7, 1], capacity=5, show_addresses=True, title="Pila")
+pila                                              # se muestra dibujado
+ejercicio = pila.con(values=[3, 7, blanco(1)])    # copia con cambios; blanco(x) es !blank x
+pila + ejercicio                                  # un Grupo: se muestran uno debajo del otro
+print(pila.yaml())                                # el bloque en YAML, para un apunte
+pila.dibujar(color=True).save("pila.pdf")
+```
+
+Un `Bloque` se muestra solo en el notebook; `bloque` es el diccionario que recibe dibu,
+`con(...)` devuelve una copia con campos cambiados (`None` quita uno), `+` junta bloques,
+`dibujar(color=, theme=, ancho=)` devuelve el `Diagrama` y `yaml()` lo escribe como en los
+apuntes (con `!blank`). `item(...)` arma un objeto anidado con nombres en snake_case y
+`pagina("A3", title_block={...})`, el campo `page` de una lámina.
+
+dibu ignora sin avisar un campo mal escrito o un valor fuera de la lista, y el diagrama sale
+distinto de lo pedido. Acá eso da un `AvisoDibu` (un `warning`):
+
+```text
+AvisoDibu: queue: dibu ignora el campo 'valeus' (¿'values'?)
+```
+
+Los diagramas de proceso se arman equipo por equipo. Cada equipo o instrumento es una
+referencia cuyos atributos son sus puertos:
+
+```python
+from dibu_jupyter import pagina
+
+planta = dg.process(title="Tanque con control de nivel", page=pagina("A5"))
+tanque = planta.equipo("T-101", "tank", at=(2, 3), level=0.6)
+bomba = planta.equipo("P-101", "pump", at=(5, 4.5))
+valvula = planta.equipo("LV-101", "control_valve", at=(7.5, 4.05), fail="closed")
+lt = planta.instrumento("LT 101", (4, 1.2))
+lic = planta.instrumento("LIC 101", (7.5, 1.2), "dcs")
+
+planta.linea(tanque.outlet, bomba.suction)
+planta.linea(bomba.discharge, valvula.puerto("in"))      # `in` es palabra reservada
+planta.linea(valvula.out, (10, 4.05))
+planta.linea(tanque.puerto("e", 0.2), lt, kind="capillary", arrow=False)   # T-101.e@0.2
+planta.linea(lt, lic, kind="electric").linea(lic, valvula.actuator, kind="pneumatic")
+planta
+```
+
+También están `area(label, desde, hasta)` y `corrientes(columns, rows, title)`. Para un tipo
+nuevo que el esquema todavía no conoce, `dg.tipo("nombre", ...)` arma el bloque sin avisos.
+
+Los campos salen del esquema de dibu (`docs/manual/agentes/esquema.json`), copiado en el
+paquete; `scripts/actualizar_esquema.py` lo actualiza y una prueba avisa cuando hace falta.
+
 ### Markdown con bloques de dibu
 
 ````python
@@ -114,6 +175,7 @@ Con dibu clonado al lado (`../dibu`) y compilado (`cargo build -p dibu-cli`):
 uv sync
 uv run pytest                      # usa ../dibu/target/debug/dibu si no hay DIBU_BIN
 uv run python ejemplos/generar.py  # regenera y ejecuta el notebook de ejemplo
+python3 scripts/actualizar_esquema.py  # copia el esquema de ../dibu (tipos y campos de dg)
 ```
 
 Las pruebas ejecutan el notebook de ejemplo en un kernel de verdad. El CI compila dibu `main` y

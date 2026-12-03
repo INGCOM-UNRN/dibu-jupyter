@@ -56,7 +56,7 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Lint
         working-directory: dibu-jupyter
-        run: uvx ruff check src pruebas ejemplos/generar.py
+        run: uvx ruff check src pruebas ejemplos/generar.py scripts
       - name: Pruebas
         working-directory: dibu-jupyter
         env:

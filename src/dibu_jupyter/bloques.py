@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any
 
@@ -11,11 +12,42 @@ from .motor import ErrorDibu
 
 
 class CargadorDibu(yaml.SafeLoader):
-    """`yaml.SafeLoader` que entiende `!blank X`, el valor en blanco de dibu.
+    """Lee el YAML como dibu (YAML 1.2) y entiende `!blank X`, el valor en blanco de dibu.
 
-    Lo escribe como el texto `"X.blank"`, que dibu lee igual: usa el valor para calcular y lo
-    dibuja como un renglón para completar.
+    Sólo `true` y `false` son booleanos (`yes`, `no`, `on` y `off` son textos) y las fechas
+    quedan como texto. `!blank X` se escribe como el texto `"X.blank"`, que dibu lee igual: usa
+    el valor para calcular y lo dibuja como un renglón para completar.
     """
+
+
+_QUITAR = {
+    "tag:yaml.org,2002:bool",
+    "tag:yaml.org,2002:int",
+    "tag:yaml.org,2002:float",
+    "tag:yaml.org,2002:timestamp",
+}
+CargadorDibu.yaml_implicit_resolvers = {
+    k: [(t, r) for t, r in v if t not in _QUITAR]
+    for k, v in yaml.SafeLoader.yaml_implicit_resolvers.items()
+}
+CargadorDibu.add_implicit_resolver(
+    "tag:yaml.org,2002:bool",
+    re.compile(r"^(?:true|True|TRUE|false|False|FALSE)$"),
+    list("tTfF"),
+)
+CargadorDibu.add_implicit_resolver(
+    "tag:yaml.org,2002:int",
+    re.compile(r"^(?:[-+]?[0-9]+|0o[0-7]+|0x[0-9a-fA-F]+)$"),
+    list("-+0123456789"),
+)
+CargadorDibu.add_implicit_resolver(
+    "tag:yaml.org,2002:float",
+    re.compile(
+        r"^(?:[-+]?(?:\.[0-9]+|[0-9]+(?:\.[0-9]*)?)(?:[eE][-+]?[0-9]+)?"
+        r"|[-+]?\.(?:inf|Inf|INF)|\.(?:nan|NaN|NAN))$"
+    ),
+    list("-+0123456789."),
+)
 
 
 def _con_sufijo_blank(valor: Any) -> Any:

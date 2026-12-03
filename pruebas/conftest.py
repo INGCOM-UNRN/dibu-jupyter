@@ -40,3 +40,15 @@ def laminas():
     if not carpeta.is_dir():
         pytest.skip("no está ../dibu/fixtures/laminas")
     return carpeta
+
+
+@pytest.fixture(scope="session")
+def ip():
+    """Un shell de IPython con la extensión cargada, que formatea como un notebook."""
+    from IPython.testing.globalipapp import start_ipython
+
+    shell = start_ipython()
+    # El shell de pruebas sólo formatea text/plain; un notebook formatea todos.
+    shell.display_formatter.active_types = list(shell.display_formatter.formatters)
+    shell.run_line_magic("load_ext", "dibu_jupyter")
+    return shell

@@ -5,6 +5,11 @@ Uso desde Python::
     import dibu_jupyter as dibu
     dibu.dibujar({"type": "stack", "values": [3, 7, 1]})
 
+Uso declarativo, con los campos de cada tipo como argumentos::
+
+    from dibu_jupyter import dg, blanco
+    dg.stack(values=[3, 7, blanco(1)], show_addresses=True)
+
 Uso con la magia de celda (``%load_ext dibu_jupyter``)::
 
     %%dibu --color
@@ -19,19 +24,39 @@ from importlib.metadata import version as _version
 from typing import Any
 
 from .bloques import Fuente, bloques_de, leer_bloques
+from .declarativo import (
+    AvisoDibu,
+    Bloque,
+    Grupo,
+    Proceso,
+    Ref,
+    blanco,
+    dg,
+    item,
+    pagina,
+)
 from .diagrama import Diagrama, Diagramas
 from .markdown import markdown
 from .motor import ErrorDibu, buscar_binario, motor, usar_binario
 
 __all__ = [
+    "AvisoDibu",
+    "Bloque",
     "Diagrama",
     "Diagramas",
     "ErrorDibu",
+    "Grupo",
+    "Proceso",
+    "Ref",
+    "blanco",
     "buscar_binario",
+    "dg",
     "dibujar",
+    "item",
     "leer_bloques",
     "load_ipython_extension",
     "markdown",
+    "pagina",
     "render",
     "temas",
     "tipos",

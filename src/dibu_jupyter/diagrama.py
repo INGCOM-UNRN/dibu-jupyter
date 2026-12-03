@@ -90,9 +90,6 @@ class Diagrama:
     def __repr__(self) -> str:
         return f"<Diagrama {self.tipo}: {len(self.svg)} bytes de SVG>"
 
-    def __str__(self) -> str:
-        return self.svg
-
     def save(self, ruta: str | Path) -> Path:
         """Guarda el diagrama; el formato sale de la extensión: `.svg`, `.png` o `.pdf`.
 
