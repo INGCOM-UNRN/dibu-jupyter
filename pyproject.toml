@@ -20,7 +20,7 @@ classifiers = [
 
 [project.optional-dependencies]
 # El binario de dibu como wheel (maturin): queda en el entorno, junto al intérprete.
-motor = ["dibu @ git+https://github.com/INGCOM-UNRN/dibu@1d1dfe697b6ce3904c81e2adceb5fad885db39bf"]
+motor = ["dibu @ git+https://github.com/INGCOM-UNRN/dibu@2380c970de35f5e10fc8101fed39c4b5c86616fd"]
 # Para guardar en PNG o PDF sin rsvg-convert.
 export = ["cairosvg>=2.7"]
 
