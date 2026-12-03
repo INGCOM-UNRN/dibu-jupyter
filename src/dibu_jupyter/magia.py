@@ -78,7 +78,7 @@ class MagiasDibu(Magics):
         "-l",
         "--layout",
         action="store_true",
-        help="Escribe en la celda los `at` que faltan (disposición automática de process).",
+        help="Escribe en la celda las posiciones que faltan (process, instrumentation, molecule).",
     )
     @_opciones
     @cell_magic
@@ -91,9 +91,10 @@ class MagiasDibu(Magics):
             type: stack
             values: [3, 7, 1]
 
-        Varios bloques van separados por `---` o en una lista. Con `--layout`, los equipos e
-        instrumentos de un `process` que no tienen `at` reciben la posición que elige dibu y
-        la celda se reescribe con ellas (sin `--layout`), para retocarlas a mano.
+        Varios bloques van separados por `---` o en una lista. Con `--layout`, lo que no tiene
+        posición (equipos e instrumentos de un `process` o `instrumentation`, átomos y anillos
+        de un `molecule`) recibe la que elige dibu y la celda se reescribe con ellas (sin
+        `--layout`), para retocarlas a mano.
         """
         args = parse_argstring(self.dibu, line)
         if args.layout:

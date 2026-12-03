@@ -73,7 +73,7 @@ Varios bloques van separados por `---` (o en una lista) y se muestran uno debajo
 | `-o`, `--save RUTA` | Guarda el diagrama: `.svg`, `.png` o `.pdf` (varios: `ruta_1.svg`, `ruta_2.svg`…). |
 | `-n`, `--name VARIABLE` | Guarda el `Diagrama` en una variable del notebook. |
 | `-q`, `--quiet` | No lo muestra (para usar con `--save` o `--name`). |
-| `-l`, `--layout` | Escribe en la celda los `at` que faltan en un `process` (ver [Disposición automática](#disposición-automática)). |
+| `-l`, `--layout` | Escribe en la celda las posiciones que faltan en un `process`, `instrumentation` o `molecule` (ver [Disposición automática](#disposición-automática)). |
 
 `%dibu planta.yaml` dibuja un archivo, y `%dibu bloque` una variable con un diccionario o una
 lista de bloques. `%dibu_tipos` lista los tipos que tiene el binario. Los errores de dibu se
@@ -166,7 +166,21 @@ para seguir desde ahí a mano. Con un texto YAML, `dibu_jupyter.disponer(texto)`
 texto con los `at` escritos, sin tocar comentarios ni formato. Las tres usan `dibu layout`: con
 un binario de dibu anterior, dan un error que pide actualizarlo.
 
-`autolayout()` también anda con `dg.instrumentation(...)`.
+`autolayout()` también anda con `dg.instrumentation(...)` y con `dg.molecule(...)`. En una
+molécula, los átomos sin `at` ni `from` se ubican según sus enlaces (cadenas en zigzag,
+sustituyentes en el hueco más libre) y los anillos sin `center` al lado de lo que los toca;
+`autolayout()` escribe `from` y `angle` (así, al mover un átomo lo siguen los que cuelgan de él)
+y el `center` y `start` de los anillos:
+
+```python
+m = dg.molecule(
+    skeletal=True,
+    rings=[{"size": 6, "ids": ["r1", "r2", "r3", "r4", "r5", "r6"], "aromatic": True}],
+    atoms=[{"id": "c1"}, {"id": "o1", "el": "O"}, {"id": "o2", "el": "OH"}],
+    bonds=[["r1", "c1"], ["c1", "o1", 2], ["c1", "o2"]],
+)
+print(m.autolayout().yaml())
+```
 
 También están `corrientes(columns, rows, title)` y `area(label, desde, hasta)`, o
 `area(label, miembros=[tanque, bomba])`: el área envuelve a esos equipos e instrumentos, y la

@@ -249,29 +249,42 @@ class Bloque:
     def autolayout(self, reset: bool = False) -> Bloque:
         """Escribe en el bloque las posiciones que elige la disposición automática.
 
-        Para `process` e `instrumentation`: completa los `at` que faltan en equipos e
-        instrumentos (con `reset`, recalcula todos) y devuelve el mismo bloque, para encadenar:
-        `planta.autolayout().yaml()`. Las posiciones dadas se respetan y lo demás se acomoda
-        alrededor.
+        En `process` e `instrumentation` completa los `at` que faltan en equipos e
+        instrumentos; en `molecule`, el `from` y `angle` (o `at`) de los átomos sin posición,
+        el `angle` de los `from` sin ángulo y el `center` y `start` de los anillos sin centro.
+        Con `reset` recalcula también lo que ya está (en `molecule`, salvo los `at`). Devuelve
+        el mismo bloque, para encadenar: `planta.autolayout().yaml()`. Las posiciones dadas se
+        respetan y lo demás se acomoda alrededor.
         """
         from .bloques import leer_bloques
         from .motor import motor
 
-        if self.tipo not in ("process", "instrumentation"):
+        listas = _POSICIONES.get(self.tipo)
+        if listas is None:
             raise ErrorDibu(
                 f"{self.tipo} no tiene disposición automática "
-                "(la tienen process e instrumentation)"
+                "(la tienen process, instrumentation y molecule)"
             )
         texto = motor().layout(
             json.dumps(self.bloque, ensure_ascii=False), reset=reset
         )
         (nuevo,) = leer_bloques(texto)
-        for lista in ("equipment", "instruments"):
+        for lista, claves in listas.items():
             # Copias: los diccionarios pueden ser del usuario.
-            propios = [dict(e) for e in self.campos.get(lista, [])]
-            for propio, calculado in zip(propios, nuevo.get(lista, []), strict=True):
-                if "at" in calculado:
-                    _poner_at(propio, calculado["at"])
+            propios = [
+                dict(e) if isinstance(e, dict) else e
+                for e in self.campos.get(lista, [])
+            ]
+            for i, calculado in enumerate(nuevo.get(lista, [])):
+                if not isinstance(calculado, dict) or i >= len(propios):
+                    continue
+                valores = {c: calculado[c] for c in claves if c in calculado}
+                if not isinstance(propios[i], dict):
+                    # Un átomo escrito como texto (`"O"`): pasa a diccionario.
+                    if valores:
+                        propios[i] = calculado
+                    continue
+                _poner(propios[i], valores, _ANCLAS[lista])
             if propios:
                 self.campos[lista] = propios
         return self
@@ -427,17 +440,46 @@ def _punto(p: Any) -> Any:
     return p
 
 
-def _poner_at(elemento: dict, at: Any) -> None:
-    """Deja `at` después de `kind` (o de `tag`, o del id), como en los ejemplos de dibu."""
-    if "at" in elemento:
-        elemento["at"] = at
+# Las claves de posición que escribe `dibu layout`, por tipo y lista.
+_POSICIONES: dict[str, dict[str, tuple[str, ...]]] = {
+    "process": {"equipment": ("at",), "instruments": ("at",)},
+    "instrumentation": {"equipment": ("at",), "instruments": ("at",)},
+    "molecule": {
+        "atoms": ("from", "angle", "length", "at"),
+        "rings": ("center", "start", "clockwise"),
+    },
+}
+
+# Después de qué clave van las que faltan, como en los ejemplos de dibu (y en la CLI).
+_ANCLAS: dict[str, tuple[str, ...]] = {
+    "equipment": ("kind", "tag", "id"),
+    "instruments": ("tag", "id"),
+    "atoms": ("from", "el", "label", "id"),
+    "rings": ("size", "ids"),
+}
+
+
+def _poner(elemento: dict, valores: dict, anclas: tuple[str, ...]) -> None:
+    """Reemplaza las claves que ya están y agrega las demás después de la primera ancla."""
+    faltan = {}
+    for clave, valor in valores.items():
+        if clave in elemento:
+            elemento[clave] = valor
+        else:
+            faltan[clave] = valor
+    if not faltan:
         return
-    ancla = next((c for c in ("kind", "tag", "id") if c in elemento), None)
+    ancla = next((c for c in anclas if c in elemento), None)
     items = list(elemento.items())
     k = [c for c, _ in items].index(ancla) + 1 if ancla else len(items)
-    items.insert(k, ("at", at))
+    items[k:k] = faltan.items()
     elemento.clear()
     elemento.update(items)
+
+
+def _poner_at(elemento: dict, at: Any) -> None:
+    """Deja `at` después de `kind` (o de `tag`, o del id), como en los ejemplos de dibu."""
+    _poner(elemento, {"at": at}, ("kind", "tag", "id"))
 
 
 class Proceso(Bloque):

@@ -3452,13 +3452,13 @@
      "tipo": "lista",
      "valores": [],
      "defecto": null,
-     "descripcion": "Los átomos: `id`, `el` (el símbolo, también grupos como `OH`), `at: [x, y]` en largos de enlace, o `from` y `angle` (con `length` y `bond`, el orden del enlace con ese átomo); `charge`, `lonePairs`, `radical`, `note` (como δ+), `show`, `blank`."
+     "descripcion": "Los átomos: `id`, `el` (el símbolo, también grupos como `OH`), `at: [x, y]` en largos de enlace, o `from` y `angle` (con `length` y `bond`, el orden del enlace con ese átomo); `charge`, `lonePairs`, `radical`, `note` (como δ+), `show`, `blank`. Sin `at` ni `from` (o sin `angle`), la posición la elige la disposición automática."
     },
     "rings": {
      "tipo": "lista",
      "valores": [],
      "defecto": null,
-     "descripcion": "Anillos: `size`, `center`, `start`, `ids` (los ids de sus vértices), `aromatic` (con círculo) o `kekule` (dobles alternados)."
+     "descripcion": "Anillos: `size`, `center` (sin él, el primero va en el origen y los demás se ubican solos), `start` (el ángulo del primer vértice), `clockwise` (los vértices en sentido horario), `ids` (los ids de sus vértices; dos anillos que comparten dos ids quedan fusionados), `aromatic` (con círculo) o `kekule` (dobles alternados)."
     },
     "bonds": {
      "tipo": "lista",
@@ -3497,7 +3497,8 @@
    "ejemplos": [
     "type: molecule\ntitle: Ion nitrato (Lewis resonante)\natoms:\n  - {id: n, el: N, at: [0, 0], charge: 1}\n  - {id: o1, el: O, from: n, angle: 90, bond: 2, lonePairs: 2}\n  - {id: o2, el: O, from: n, angle: 210, lonePairs: 3, charge: -1}\n  - {id: o3, el: O, from: n, angle: 330, lonePairs: 3, charge: -1}",
     "type: molecule\ntitle: Naftaleno (anillos fusionados)\nskeletal: true\nrings:\n  - {size: 6, center: [0, 0], start: 30, kekule: true}\n  - {size: 6, center: [1.732, 0], start: 30}\nbonds:\n  - [r1_1, r1_2, 2]\n  - [r1_5, r1_0, 2]\ninkSaver: false",
-    "type: molecule\ntitle: \"Mecanismo S_N\\\\2 y carbono quiral\"\natoms:\n  - {id: oh, el: HO, at: [-2.2, 0], charge: -1, lonePairs: 2}\n  - {id: c, el: C, at: [0, 0]}\n  - {id: br, el: Br, from: c, angle: 0, lonePairs: 3}\n  - {id: h1, el: H, from: c, angle: 90, bond: {stereo: hash}}\n  - {id: cl, el: Cl, from: c, angle: 225, bond: {stereo: wedge}}\n  - {id: h3, el: H, from: c, angle: 135, length: 0.8}\narrows:\n  - {from: oh, to: c, bend: 1}\n  - {from: [c, br], to: br, bend: -1}"
+    "type: molecule\ntitle: \"Mecanismo S_N\\\\2 y carbono quiral\"\natoms:\n  - {id: oh, el: HO, at: [-2.2, 0], charge: -1, lonePairs: 2}\n  - {id: c, el: C, at: [0, 0]}\n  - {id: br, el: Br, from: c, angle: 0, lonePairs: 3}\n  - {id: h1, el: H, from: c, angle: 90, bond: {stereo: hash}}\n  - {id: cl, el: Cl, from: c, angle: 225, bond: {stereo: wedge}}\n  - {id: h3, el: H, from: c, angle: 135, length: 0.8}\narrows:\n  - {from: oh, to: c, bend: 1}\n  - {from: [c, br], to: br, bend: -1}",
+    "type: molecule\ntitle: Ibuprofeno sin posiciones (disposición automática)\nskeletal: true\nrings:\n  - {size: 6, ids: [r1, r2, r3, r4, r5, r6], aromatic: true}\natoms:\n  - {id: c1}\n  - {id: c2}\n  - {id: c3}\n  - {id: c4}\n  - {id: c5}\n  - {id: c6}\n  - {id: c7}\n  - {id: o1, el: O}\n  - {id: o2, el: OH}\nbonds:\n  - [r1, c1]\n  - [c1, c2]\n  - [c2, c3]\n  - [c2, c4]\n  - [r4, c5]\n  - [c5, c6]\n  - [c5, c7]\n  - [c7, o1, 2]\n  - [c7, o2]"
    ]
   },
   "vsepr": {

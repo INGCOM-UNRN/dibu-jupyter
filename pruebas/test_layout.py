@@ -1,6 +1,7 @@
 """La disposición automática: `Proceso.autolayout`, `disponer` y `%%dibu --layout`."""
 
 import importlib
+import json
 import stat
 
 import pytest
@@ -128,3 +129,34 @@ def test_area_por_miembros():
         planta.area("X")
     planta.campos["areas"] = areas[:1]
     assert 'stroke-dasharray="12 4 3 4"' in planta.autolayout().dibujar().svg
+
+
+def test_autolayout_de_molecule():
+    atomos = [
+        {"id": "c1", "el": "CH3"},
+        {"id": "c2"},
+        {"id": "o1", "el": "O", "from": "c2", "bond": 2},
+        "OH",
+    ]
+    m = dg.molecule(
+        rings=[
+            {"size": 6, "ids": ["x1", "x2", "x3", "x4", "x5", "x6"]},
+            {"size": 6, "ids": ["x1", "x6", "y1", "y2", "y3", "y4"]},
+        ],
+        atoms=atomos,
+        bonds=[["x3", "c1"], ["c1", "c2"], ["c2", "a3"]],
+    )
+    m.autolayout()
+    anillo = m.bloque["rings"][1]
+    assert list(anillo)[:4] == ["size", "center", "start", "ids"]
+    a = m.bloque["atoms"]
+    assert list(a[0])[:4] == ["id", "el", "from", "angle"] and a[0]["from"] == "x3"
+    assert a[1]["from"] == "c1" and "angle" in a[1]
+    assert list(a[2]) == ["id", "el", "from", "angle", "bond"]
+    # El átomo escrito como texto pasa a diccionario.
+    assert a[3]["el"] == "OH" and a[3]["from"] == "c2"
+    assert atomos[1] == {"id": "c2"}, "los diccionarios del usuario no se tocan"
+    # Ya está todo ubicado: otra pasada no cambia nada, y se dibuja.
+    antes = json.dumps(m.bloque)
+    assert json.dumps(m.autolayout().bloque) == antes
+    assert "<svg" in m.dibujar().svg
