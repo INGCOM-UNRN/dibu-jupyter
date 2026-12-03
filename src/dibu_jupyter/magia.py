@@ -71,7 +71,10 @@ class MagiasDibu(Magics):
         if args.name:
             self.shell.user_ns[args.name] = resultado
         if not args.quiet:
-            display(resultado)
+            # Uno por uno, sin depender de `Diagramas._ipython_display_` (que IPython 7
+            # deja de lado si su formateador está apagado, como en la consola).
+            for d in resultado if isinstance(resultado, list) else [resultado]:
+                display(d)
 
     @magic_arguments()
     @argument(
