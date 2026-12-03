@@ -246,6 +246,36 @@ class Bloque:
         """El bloque en YAML, listo para un apunte o un banco de preguntas."""
         return _a_yaml(self.bloque)
 
+    def autolayout(self, reset: bool = False) -> Bloque:
+        """Escribe en el bloque las posiciones que elige la disposición automática.
+
+        Para `process` e `instrumentation`: completa los `at` que faltan en equipos e
+        instrumentos (con `reset`, recalcula todos) y devuelve el mismo bloque, para encadenar:
+        `planta.autolayout().yaml()`. Las posiciones dadas se respetan y lo demás se acomoda
+        alrededor.
+        """
+        from .bloques import leer_bloques
+        from .motor import motor
+
+        if self.tipo not in ("process", "instrumentation"):
+            raise ErrorDibu(
+                f"{self.tipo} no tiene disposición automática "
+                "(la tienen process e instrumentation)"
+            )
+        texto = motor().layout(
+            json.dumps(self.bloque, ensure_ascii=False), reset=reset
+        )
+        (nuevo,) = leer_bloques(texto)
+        for lista in ("equipment", "instruments"):
+            # Copias: los diccionarios pueden ser del usuario.
+            propios = [dict(e) for e in self.campos.get(lista, [])]
+            for propio, calculado in zip(propios, nuevo.get(lista, []), strict=True):
+                if "at" in calculado:
+                    _poner_at(propio, calculado["at"])
+            if propios:
+                self.campos[lista] = propios
+        return self
+
     def __add__(self, otro: Bloque | Grupo) -> Grupo:
         return Grupo([self]) + otro
 
@@ -462,33 +492,20 @@ class Proceso(Bloque):
         self._lista("lines").append(datos)
         return self
 
-    def area(self, label: str, desde, hasta) -> Proceso:
-        """Agrega un área o límite de batería entre dos esquinas."""
-        self._lista("areas").append(
-            {"label": label, "from": _punto(desde), "to": _punto(hasta)}
-        )
-        return self
-
-    def autolayout(self, reset: bool = False) -> Proceso:
-        """Escribe en el bloque las posiciones que elige la disposición automática.
-
-        Completa los `at` que faltan (con `reset`, recalcula todos) y devuelve el mismo
-        `Proceso`, para encadenar: `planta.autolayout().yaml()`. Las posiciones dadas se
-        respetan y lo demás se acomoda alrededor.
+    def area(self, label: str, desde=None, hasta=None, *, miembros=None) -> Proceso:
+        """Agrega un área o límite de batería: entre dos esquinas (`desde`, `hasta`) o la que
+        envuelve a sus `miembros` (referencias o ids de equipos e instrumentos), que la
+        disposición automática acomoda juntos.
         """
-        from .bloques import leer_bloques
-        from .motor import motor
-
-        texto = motor().layout(
-            json.dumps(self.bloque, ensure_ascii=False), reset=reset
-        )
-        (nuevo,) = leer_bloques(texto)
-        for lista in ("equipment", "instruments"):
-            for propio, calculado in zip(
-                self.campos.get(lista, []), nuevo.get(lista, []), strict=True
-            ):
-                if "at" in calculado:
-                    _poner_at(propio, calculado["at"])
+        if miembros is not None:
+            if desde is not None or hasta is not None:
+                raise ValueError("area: desde y hasta, o miembros (no los dos)")
+            datos = {"label": label, "members": [str(m) for m in miembros]}
+        elif desde is None or hasta is None:
+            raise ValueError("area: faltan desde y hasta (o miembros)")
+        else:
+            datos = {"label": label, "from": _punto(desde), "to": _punto(hasta)}
+        self._lista("areas").append(datos)
         return self
 
     def corrientes(

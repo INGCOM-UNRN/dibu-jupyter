@@ -166,7 +166,11 @@ para seguir desde ahí a mano. Con un texto YAML, `dibu_jupyter.disponer(texto)`
 texto con los `at` escritos, sin tocar comentarios ni formato. Las tres usan `dibu layout`: con
 un binario de dibu anterior, dan un error que pide actualizarlo.
 
-También están `area(label, desde, hasta)` y `corrientes(columns, rows, title)`. Para un tipo
+`autolayout()` también anda con `dg.instrumentation(...)`.
+
+También están `corrientes(columns, rows, title)` y `area(label, desde, hasta)`, o
+`area(label, miembros=[tanque, bomba])`: el área envuelve a esos equipos e instrumentos, y la
+disposición automática los acomoda juntos, en un bloque propio. Para un tipo
 nuevo que el esquema todavía no conoce, `dg.tipo("nombre", ...)` arma el bloque sin avisos.
 
 Los campos salen del esquema de dibu (`docs/manual/agentes/esquema.json`), copiado en el

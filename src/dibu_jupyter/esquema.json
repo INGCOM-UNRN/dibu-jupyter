@@ -3362,13 +3362,13 @@
      "tipo": "lista",
      "valores": [],
      "defecto": null,
-     "descripcion": "Los equipos: `id`, `kind` (`tank`, `vessel`, `reactor`, `column`, `pump`, `control_valve`, `valve`, `heat_exchanger`), `at: [x, y]` en la grilla, `label`, `size`, `level`, `orientation: v`."
+     "descripcion": "Los equipos: `id`, `kind` (`tank`, `vessel`, `reactor`, `column`, `pump`, `control_valve`, `valve`, `heat_exchanger`), `at: [x, y]` en la grilla (sin `at`, se ubica solo), `label`, `size`, `level`, `orientation: v`."
     },
     "instruments": {
      "tipo": "lista",
      "valores": [],
      "defecto": null,
-     "descripcion": "Los instrumentos: `id`, `tag` (`\"LIC 101\"`), `at`, `location` (`field`, `panel`, `panel_back`, `dcs`, `plc`) y `blank`."
+     "descripcion": "Los instrumentos: `id`, `tag` (`\"LIC 101\"`), `at` (opcional, como en los equipos), `location` (`field`, `panel`, `panel_back`, `dcs`, `plc`) y `blank`."
     },
     "lines": {
      "tipo": "lista",
@@ -3394,7 +3394,8 @@
    "ejercicio": [],
    "ejemplos": [
     "type: instrumentation\ntitle: Control de nivel TK-101 (ISA-5.1)\nequipment:\n  - {id: TK, kind: tank, at: [3, 3], label: \"TK-101\", level: 0.6}\n  - {id: P1, kind: pump, at: [6, 5.2], label: \"P-101\"}\n  - {id: LV, kind: control_valve, at: [8.5, 4.8], label: \"LV-101\"}\ninstruments:\n  - {id: LT, tag: \"LT 101\", at: [5, 2]}\n  - {id: LIC, tag: \"LIC 101\", at: [7, 1], location: dcs}\nlines:\n  - {from: [0.5, 1.4], to: TK, label: \"entrada\", via: [[3, 1.4]]}\n  - {from: TK, to: P1, via: [[3, 5.2]]}\n  - {from: P1, to: LV, via: [[7, 4.8]]}\n  - {from: LV, to: [11, 4.8], label: \"salida\"}\n  - {from: TK, to: LT, kind: capillary, via: [[4, 2]]}\n  - {from: LT, to: LIC, kind: electric, via: [[5, 1]]}\n  - {from: LIC, to: LV, kind: electric, via: [[8.5, 1]]}\ninkSaver: false",
-    "type: instrumentation\ntitle: Instrumento en blanco\nequipment:\n  - {id: TK, kind: tank, at: [2, 2], label: \"TK-1\"}\ninstruments:\n  - {id: LT, tag: \"LT 1\", at: [5, 1], blank: true}\nlines:\n  - {from: TK, to: LT, kind: capillary}"
+    "type: instrumentation\ntitle: Instrumento en blanco\nequipment:\n  - {id: TK, kind: tank, at: [2, 2], label: \"TK-1\"}\ninstruments:\n  - {id: LT, tag: \"LT 1\", at: [5, 1], blank: true}\nlines:\n  - {from: TK, to: LT, kind: capillary}",
+    "type: instrumentation\ntitle: Sin posiciones (disposición automática)\nequipment:\n  - {id: TK, kind: tank, label: \"TK-101\", level: 0.6}\n  - {id: P1, kind: pump, label: \"P-101\"}\n  - {id: LV, kind: control_valve, label: \"LV-101\"}\n  - {id: HX, kind: heat_exchanger, label: \"E-101\"}\ninstruments:\n  - {id: LT, tag: \"LT 101\"}\n  - {id: LIC, tag: \"LIC 101\", location: dcs}\n  - {id: TT, tag: \"TT 101\"}\nlines:\n  - {from: TK, to: P1}\n  - {from: P1, to: LV}\n  - {from: LV, to: HX}\n  - {from: TK, to: LT, kind: capillary}\n  - {from: LT, to: LIC, kind: electric}\n  - {from: LIC, to: LV, kind: electric}\n  - {from: HX, to: TT, kind: capillary}"
    ]
   },
   "ladder": {
@@ -5548,7 +5549,7 @@
      "tipo": "lista",
      "valores": [],
      "defecto": null,
-     "descripcion": "Áreas o límites de batería: `label`, `from: [x, y]` y `to: [x, y]`."
+     "descripcion": "Áreas o límites de batería: `label` y `from: [x, y]` y `to: [x, y]`, o `members` (los ids de los equipos e instrumentos del área: el rectángulo los envuelve, y la disposición automática acomoda cada área como un bloque propio, sin mezclarse con las otras)."
     },
     "banner": {
      "tipo": "sí/no",
@@ -5593,6 +5594,7 @@
    "ejemplos": [
     "type: process\ntitle: Lazo de nivel de un tanque\nequipment:\n  - {id: T-101, kind: tank, at: [2, 2], name: Tanque pulmón, level: 0.6}\n  - {id: P-101, kind: pump, at: [6, 4], name: Bomba}\n  - {id: LV-101, kind: control_valve, at: [9, 3.55], fail: closed}\n  - {id: SAL, kind: offpage, at: [12.5, 3.55], label: A PLANTA}\ninstruments:\n  - {tag: LT 101, at: [4.5, 0.6]}\n  - {tag: LIC 101, at: [9, 0.6], location: dcs}\nlines:\n  - {from: T-101.outlet, to: P-101.suction, label: 3\"-P-101, stream: 1}\n  - {from: P-101.discharge, to: LV-101.in}\n  - {from: LV-101.out, to: SAL, stream: 2}\n  - {from: T-101.n@0.8, to: LT 101.w, kind: capillary, arrow: false}\n  - {from: LT 101, to: LIC 101, kind: electric}\n  - {from: LIC 101, to: LV-101.actuator, kind: pneumatic}",
     "type: process\ntitle: Sin posiciones (disposición automática)\nequipment:\n  - {id: ENT, kind: offpage, label: DE CARGA}\n  - {id: T-101, kind: tank, name: Tanque pulmón, level: 0.6}\n  - {id: P-101, kind: pump, name: Bomba}\n  - {id: E-101, kind: exchanger, name: Calentador}\n  - {id: TV-101, kind: control_valve, fail: closed}\n  - {id: VAPOR, kind: offpage, label: VAPOR}\n  - {id: SAL, kind: offpage, label: A PLANTA}\ninstruments:\n  - {tag: LT 101}\n  - {tag: TT 101}\n  - {tag: TIC 101, location: dcs}\nlines:\n  - {from: ENT, to: T-101.inlet, stream: 1}\n  - {from: T-101.outlet, to: P-101.suction, stream: 2}\n  - {from: P-101.discharge, to: E-101.w}\n  - {from: E-101.e, to: SAL, stream: 3}\n  - {from: VAPOR, to: TV-101.in, kind: utility}\n  - {from: TV-101.out, to: E-101.n, kind: utility}\n  - {from: T-101.e@0.3, to: LT 101, kind: capillary, arrow: false}\n  - {from: E-101.e, to: TT 101, kind: capillary, arrow: false}\n  - {from: TT 101, to: TIC 101, kind: electric}\n  - {from: TIC 101, to: TV-101.actuator, kind: pneumatic}",
+    "type: process\ntitle: Áreas por miembros\nequipment:\n  - {id: TK-101, kind: tank, name: Carga}\n  - {id: P-101, kind: pump}\n  - {id: E-201, kind: exchanger, name: Calentador}\n  - {id: R-201, kind: reactor, name: Reactor}\n  - {id: P-201, kind: pump}\n  - {id: SAL, kind: offpage, label: A PLANTA}\ninstruments:\n  - {tag: LT 101}\n  - {tag: TT 201}\nlines:\n  - {from: TK-101.outlet, to: P-101.suction}\n  - {from: P-101.discharge, to: E-201.w}\n  - {from: E-201.e, to: R-201.inlet}\n  - {from: R-201.outlet, to: P-201.suction}\n  - {from: P-201.discharge, to: SAL}\n  - {from: TK-101.e@0.3, to: LT 101, kind: capillary, arrow: false}\n  - {from: R-201.e@0.4, to: TT 201, kind: capillary, arrow: false}\nareas:\n  - {label: Área 100 — Carga, members: [TK-101, P-101, LT 101]}\n  - {label: Área 200 — Reacción, members: [E-201, R-201, P-201, TT 201]}",
     "type: process\ntitle: Reactor con precalentamiento (PFD)\nbanner: true\nhops: true\ngrid: 36\nextent: [16, 7]\nequipment:\n  - {id: P-201, kind: pump, at: [1.5, 5], name: Bomba de carga, specs: \"4 m³/h\"}\n  - {id: E-201, kind: heat_exchanger, at: [5, 4.55], name: Precalentador, specs: \"60 kW\"}\n  - {id: R-201, kind: reactor, at: [9.5, 3.6], jacket: true, name: Reactor, specs: \"2 m³\"}\n  - {id: C-201, kind: column, at: [13.5, 3.2], size: [0.9, 4.4], packed: true, name: Lavador}\n  - {id: VAP, kind: offpage, at: [5.6, 1.2], label: VAPOR}\nlines:\n  - {from: P-201.discharge, to: E-201.tube_in, stream: 1}\n  - {from: E-201.tube_out, to: R-201.inlet, via: [[3.4, 5.6], [7.2, 5.6], [7.2, 1.6], [9.06, 1.6]], stream: 2}\n  - {from: R-201.outlet, to: C-201.feed, stream: 3}\n  - {from: VAP, to: E-201.shell_in, kind: utility}\n  - {from: VAP.out, to: R-201.jacket_in, kind: utility, via: [[11.2, 1.2], [11.2, 4.68]]}\nareas:\n  - {label: Unidad 200, from: [0.4, 0.4], to: [15, 6.6]}\nstreamTable:\n  title: Corrientes\n  columns: [N.º, \"T (°C)\", \"Caudal (kg/h)\"]\n  rows:\n    - [1, 25, 4000]\n    - [2, 90, 4000]\n    - [3, 120, 3900]\nlegend: true",
     "type: process\ntitle: Separador flash\npage:\n  size: A5\n  titleBlock: {drawing: PID-300, date: \"2026-12-02\", drawnBy: dibu, sheet: 1/1}\nequipment:\n  - {id: V-301, kind: vessel, at: [5, 3], name: Separador, level: 0.4}\n  - {id: CV-301, kind: control_valve, at: [1.5, 2.55]}\n  - {id: PSV-301, kind: safety_valve, at: [7.5, 0.4]}\n  - {id: F-301, kind: filter, at: [9, 5.2]}\ninstruments:\n  - {tag: PIC 301, at: [3, 0.4], location: plc}\n  - {tag: LAH 301, at: [8, 2.5], location: interlock}\nlines:\n  - {from: [0, 2.55], to: CV-301.in}\n  - {from: CV-301.out, to: V-301.w@0.27}\n  - {from: V-301.vent, to: PSV-301.in, kind: minor}\n  - {from: V-301.outlet, to: F-301.in, route: vh}\n  - {from: PIC 301, to: CV-301.actuator, kind: software}\n  - {from: V-301.e@0.6, to: LAH 301, kind: signal}"
    ]

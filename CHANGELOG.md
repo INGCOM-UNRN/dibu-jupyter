@@ -8,6 +8,7 @@ versiones según la política uniforme `<año-release.minor>` (`AAAA-L.M`).
 
 ### Agregado
 
+- `autolayout()` también en `instrumentation` (es de `Bloque`); `Proceso.area(label, miembros=[...])` para las áreas por miembros de dibu
 - disposición automática de los `process`: `at` opcional en `equipo` e `instrumento`, `Proceso.autolayout(reset=False)` escribe las posiciones en el bloque, `disponer(texto)` las escribe en un YAML sin tocar el formato y `%%dibu --layout` reescribe la celda; usan `dibu layout`
 - compatibilidad con Google Colab: acepta IPython 7.34 (el que trae Colab fijo) en lugar de
   exigir IPython 8, que al actualizarse rompía el entorno de ejecución

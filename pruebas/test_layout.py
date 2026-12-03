@@ -5,7 +5,7 @@ import stat
 
 import pytest
 
-from dibu_jupyter import ErrorDibu, dg, disponer, leer_bloques
+from dibu_jupyter import ErrorDibu, Ref, dg, disponer, leer_bloques
 
 
 def _planta():
@@ -93,3 +93,38 @@ def test_binario_sin_layout(tmp_path):
     viejo.chmod(viejo.stat().st_mode | stat.S_IEXEC)
     with pytest.raises(ErrorDibu, match="no tiene `layout`"):
         motor.Motor(str(viejo)).layout("type: process\n")
+
+
+def test_autolayout_de_instrumentation():
+    b = dg.instrumentation(
+        equipment=[
+            {"id": "TK", "kind": "tank", "label": "TK-1"},
+            {"id": "P1", "kind": "pump"},
+        ],
+        instruments=[{"id": "LT", "tag": "LT 1"}],
+        lines=[{"from": "TK", "to": "P1"}, {"from": "TK", "to": "LT", "kind": "capillary"}],
+    )
+    equipos = b.campos["equipment"]
+    b.autolayout()
+    assert all("at" in e for e in b.bloque["equipment"] + b.bloque["instruments"])
+    assert b.bloque["equipment"][0]["at"][0] < b.bloque["equipment"][1]["at"][0]
+    # Los diccionarios del usuario no se tocan.
+    assert all("at" not in e for e in equipos)
+    with pytest.raises(ErrorDibu, match="no tiene disposición automática"):
+        dg.stack(values=[1]).autolayout()
+
+
+def test_area_por_miembros():
+    planta = _planta()
+    tanque, bomba = Ref("T-101"), Ref("P-101")
+    planta.area("Área 100", miembros=[tanque, bomba, "LT 101"])
+    planta.area("Área 200", (0, 0), (5, 5))
+    areas = planta.bloque["areas"]
+    assert areas[0] == {"label": "Área 100", "members": ["T-101", "P-101", "LT 101"]}
+    assert areas[1] == {"label": "Área 200", "from": [0, 0], "to": [5, 5]}
+    with pytest.raises(ValueError, match="no los dos"):
+        planta.area("X", (0, 0), (1, 1), miembros=[tanque])
+    with pytest.raises(ValueError, match="faltan"):
+        planta.area("X")
+    planta.campos["areas"] = areas[:1]
+    assert 'stroke-dasharray="12 4 3 4"' in planta.autolayout().dibujar().svg
