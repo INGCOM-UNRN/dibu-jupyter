@@ -27,12 +27,16 @@ env:
 
 jobs:
   pruebas:
-    name: Pruebas (Python ${{ matrix.python }})
+    name: Pruebas (Python ${{ matrix.python }}${{ matrix.ipython && format(', IPython {0}', matrix.ipython) || '' }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         python: ["3.11", "3.13"]
+        include:
+          # Google Colab: Python 3.12 con IPython 7.34 fijo (actualizarlo rompe el runtime).
+          - python: "3.12"
+            ipython: "7.34.0"
     steps:
       - uses: actions/checkout@v7
         with:
@@ -61,4 +65,11 @@ jobs:
         working-directory: dibu-jupyter
         env:
           DIBU_BIN: ${{ github.workspace }}/dibu/target/debug/dibu
-        run: uv run --python ${{ matrix.python }} pytest -v
+          IPYTHON: ${{ matrix.ipython }}
+        run: |
+          # Con IPython 7 no se ejecuta el notebook (el ipykernel actual pide IPython 8).
+          if [ -n "$IPYTHON" ]; then
+            uv run --python ${{ matrix.python }} --with "ipython==$IPYTHON" pytest -v --ignore=pruebas/test_ejemplo.py
+          else
+            uv run --python ${{ matrix.python }} pytest -v
+          fi

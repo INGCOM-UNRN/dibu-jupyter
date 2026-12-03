@@ -8,6 +8,8 @@ versiones según la política uniforme `<año-release.minor>` (`AAAA-L.M`).
 
 ### Agregado
 
+- compatibilidad con Google Colab: acepta IPython 7.34 (el que trae Colab fijo) en lugar de
+  exigir IPython 8, que al actualizarse rompía el entorno de ejecución
 - magia de celda `%%dibu` y de línea `%dibu` (archivo o variable), con `--color`, `--theme`,
   `--width`, `--save`, `--name` y `--quiet`; `%dibu_tipos`
 - API de Python: `dibujar` (`render`), `Diagrama` y `Diagramas` con `save` a SVG, PNG o PDF,

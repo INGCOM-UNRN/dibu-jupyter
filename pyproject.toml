@@ -9,7 +9,7 @@ description = "Diagramas educativos de dibu en Jupyter: magia %%dibu, API de Pyt
 readme = "README.md"
 license = { text = "GPL-3.0-or-later" }
 requires-python = ">=3.11"
-dependencies = ["ipython>=8", "pyyaml>=6"]
+dependencies = ["ipython>=7.34", "pyyaml>=6"]
 classifiers = [
   "Framework :: IPython",
   "Framework :: Jupyter",

@@ -29,6 +29,18 @@ Hace falta Rust para compilar dibu. Si dibu ya está instalado (`cargo install -
 crates/dibu-cli --locked`, ver el README de dibu), alcanza con
 `pip install 'dibu-jupyter @ git+https://github.com/INGCOM-UNRN/dibu-jupyter'`.
 
+### Google Colab
+
+En una celda (Colab ya trae Rust, así que compila dibu; tarda unos minutos la primera vez):
+
+```python
+%pip install -q 'dibu-jupyter[motor] @ git+https://github.com/INGCOM-UNRN/dibu-jupyter'
+%load_ext dibu_jupyter
+```
+
+Funciona con el IPython 7.34 que trae Colab: no lo actualiza, así que no hace falta reiniciar
+el entorno de ejecución.
+
 El binario se busca en este orden: la variable `DIBU_BIN`, el del entorno de Python (junto al
 intérprete, donde lo deja el wheel) y el primero del `PATH`. También se puede fijar desde el
 notebook con `dibu_jupyter.usar_binario("/ruta/a/dibu")`.
